@@ -1,0 +1,68 @@
+PWD=$(shell pwd)
+BUILD=$(PWD)/build
+MAN_DIR=$(BUILD)/share/man/man1
+# VERSION='"$(shell git describe --tags --dirty)"'
+
+CC=gcc
+CFLAGS=-I$(BUILD)/include -std=c99 # -DVIRSH_SS_VERSION=$(VERSION)
+CFLAGS_RELEASE=-O2
+CFLAGS_DEBUG=-Wall -Wextra -g -DDEBUG=1
+LDFLAGS=
+
+BUILD_DIRS=$(BUILD) \
+		   $(BUILD)/bin
+
+TARGET=$(BUILD)/bin/semf-cli
+# MAN_PAGE=$(PWD)/doc/virsh-ss.man
+PREFIX?=/usr
+
+.PHONY: release
+release: TASK=release
+release: CFLAGS+=$(CFLAGS_RELEASE)
+release: build
+
+.PHONY: debug
+debug: TASK=debug
+debug: CFLAGS+=$(CFLAGS_DEBUG)
+debug: build
+
+# make_build_dir(dir_name)
+define make_build_dir
+$(1):
+	mkdir -p $$@
+endef
+
+# Build directory rules
+$(foreach build_dir, $(BUILD_DIRS), \
+	$(eval $(call make_build_dir,$(build_dir))))
+
+.PHONY: install
+install:
+	# mkdir -p $(PREFIX)/bin $(PREFIX)/share/man/man1
+	cp $(TARGET) $(PREFIX)/bin
+	# gzip -c $(MAN_PAGE) > $(PREFIX)/share/man/man1/virsh-ss.1.gz
+
+.PHONY: build
+build: $(BUILD_DIRS) $(TARGET)
+
+.PHONY: clean
+clean:
+	rm -rf $(BUILD)
+
+$(TARGET): src/main.c
+	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
+
+# Formatting
+FORMAT=clang-format
+FORMAT_CHECK_FLAGS=--dry-run --Werror
+FORMAT_FIX_FLAGS=-i
+
+FORMAT_FILES=src/main.c
+
+.PHONY: checkformat
+checkformat:
+	$(FORMAT) $(FORMAT_CHECK_FLAGS) $(FORMAT_FILES)
+
+.PHONY: format
+format:
+	$(FORMAT) $(FORMAT_FIX_FLAGS) $(FORMAT_FILES)
