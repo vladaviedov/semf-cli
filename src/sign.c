@@ -1,22 +1,78 @@
 #include "sign.h"
 
+#include <arpa/inet.h>
 #include <gpgme.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "util.h"
 
-static const char *gen_signature(const char *filename);
+#define JPG_SOI 0xffd8
+#define JPG_SOS 0xffda
+#define JPG_APP0 0xffe0
+#define JPG_APP1 0xffe1
+#define JPG_APP8 0xffe8
+
+static char *gen_signature(const char *filename, size_t *sig_len);
+static result prepare_splice(
+	FILE *fp, uint64_t *splice_start, uint64_t *splice_end);
 
 result cmd_sign(const char *filename) {
-	const char *signature = gen_signature(filename);
+	// Generate signature
+	size_t sig_len;
+	char *signature = gen_signature(filename, &sig_len);
 	if (signature == NULL) {
+		print_error("failed to generate signature");
 		return result_fail;
 	}
 
-	print_warning(signature);
+	// Find splice point
+	FILE *fp_in = fopen(filename, "r");
+	if (fp_in == NULL) {
+		print_error("failed to open input file");
+		return result_fail;
+	}
+
+	uint64_t spl_start;
+	uint64_t spl_end;
+	if (!prepare_splice(fp_in, &spl_start, &spl_end)) {
+		print_error("failed to parse jpeg file");
+		return result_fail;
+	}
+
+	// Open output file
+	char *outfile = malloc(strlen(filename) + 2);
+	snprintf(outfile, strlen(filename) + 2, ".%s", filename);
+	print_warning("%s", outfile);
+	FILE *fp_out = fopen(outfile, "w");
+	if (fp_out == NULL) {
+		print_error("failed to open temp file");
+		return result_fail;
+	}
+
+	// Copy pre-splice bytes
+	file_copy_part(0, spl_start, fp_in, fp_out);
+
+	// Write signature
+	uint16_t sig_len_formatted = ntohs((uint16_t)sig_len + 2);
+	uint16_t app8_header = ntohs(JPG_APP8);
+	fwrite(&app8_header, sizeof(uint16_t), 1, fp_out);
+	fwrite(&sig_len_formatted, sizeof(uint16_t), 1, fp_out);
+	fwrite(signature, sizeof(char), sig_len, fp_out);
+
+	// Copy post-splice bytes
+	file_copy_part(spl_end, -1, fp_in, fp_out);
+
+	fclose(fp_in);
+	fclose(fp_out);
+	free(signature);
+
 	return result_ok;
 }
 
-static const char *gen_signature(const char *filename) {
+static char *gen_signature(const char *filename, size_t *sig_len) {
 	gpgme_ctx_t ctx;
 	gpgme_error_t err;
 
@@ -32,7 +88,7 @@ static const char *gen_signature(const char *filename) {
 	}
 
 	// Binary mode
-	gpgme_set_armor(ctx, 1);
+	gpgme_set_armor(ctx, 0);
 
 	// Load input data
 	gpgme_data_t input;
@@ -55,12 +111,58 @@ static const char *gen_signature(const char *filename) {
 	}
 
 	// Extract signature
-	size_t sig_len;
-	const char *sig = gpgme_data_release_and_get_mem(output, &sig_len);
+	const char *sig = gpgme_data_release_and_get_mem(output, sig_len);
 
 	// Cleanup
 	gpgme_data_release(input);
 	gpgme_release(ctx);
 
 	return sig;
+}
+
+static result prepare_splice(
+	FILE *fp, uint64_t *splice_start, uint64_t *splice_end) {
+	uint16_t buf[2];
+	uint16_t *marker = &buf[0];
+	uint16_t *length = &buf[1];
+
+	// Check JPG magic bytes
+	if (fread(buf, sizeof(uint16_t), 1, fp) != 1) {
+		print_error("failed to read file");
+		return result_fail;
+	}
+	if (htons(*marker) != JPG_SOI) {
+		print_error("JPG magic bytes not found");
+		return result_fail;
+	}
+
+	// Goals:
+	// 1. Insert after any and all APP0 and APP1
+	// 2. Overwrite existing signature
+	*splice_start = 2;
+	while (1) {
+		if (fread(buf, sizeof(uint16_t), 2, fp) != 2) {
+			print_error("failed to read file");
+			return result_fail;
+		}
+
+		switch (htons(*marker)) {
+		case JPG_APP0: // fallthrough
+		case JPG_APP1:
+			// Push splice start forward
+			*splice_start = ftell(fp) + htons(*length) - 2;
+			break;
+		case JPG_APP8:
+			// Lock-in splice area
+			*splice_end = ftell(fp) + htons(*length) - 2;
+			return result_ok;
+		case JPG_SOS:
+			// If we reach here, no APP8 section is present
+			// Splice starts and ends at the same place
+			*splice_end = *splice_start;
+			return result_ok;
+		}
+
+		fseek(fp, htons(*length) - 2, SEEK_CUR);
+	}
 }
