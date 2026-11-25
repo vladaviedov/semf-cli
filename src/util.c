@@ -14,6 +14,7 @@
 
 void init_gpgme(void) {
   setlocale(LC_ALL, "");
+  // TODO: use
   const char *gpgme_version = gpgme_check_version(NULL);
   gpgme_set_locale(NULL, LC_CTYPE, setlocale(LC_CTYPE, NULL));
   gpgme_set_locale(NULL, LC_MESSAGES, setlocale(LC_MESSAGES, NULL));
@@ -25,7 +26,9 @@ noreturn void print_fatal(const char *format, ...) {
 
   fprintf(stderr, CMD_PREFIX);
   fprintf(stderr, FATAL_PREFIX);
+
   vfprintf(stderr, format, args);
+  fprintf(stderr, "\n");
 
   va_end(args);
   exit(1);
@@ -39,6 +42,7 @@ void print_error(const char *format, ...) {
   fprintf(stderr, ERROR_PREFIX);
 
   vfprintf(stderr, format, args);
+  fprintf(stderr, "\n");
 
   va_end(args);
 }
@@ -49,7 +53,9 @@ void print_warning(const char *format, ...) {
 
   fprintf(stderr, CMD_PREFIX);
   fprintf(stderr, WARNING_PREFIX);
+
   vfprintf(stderr, format, args);
+  fprintf(stderr, "\n");
 
   va_end(args);
 }
