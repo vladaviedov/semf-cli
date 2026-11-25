@@ -1,9 +1,11 @@
 #define _POSIX_C_SOURCE 200809L
 #include "util.h"
 
+#include <assert.h>
 #include <gpgme.h>
 #include <locale.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #define CMD_PREFIX "[semf-cli] "
@@ -12,12 +14,38 @@
 #define ERROR_PREFIX "error: "
 #define WARNING_PREFIX "warn: "
 
+#define COPY_BUF_SIZE (64L * 1024L)
+
 void init_gpg(void) {
 	setlocale(LC_ALL, "");
 	// TODO: use
 	const char *gpgme_version = gpgme_check_version(NULL);
 	gpgme_set_locale(NULL, LC_CTYPE, setlocale(LC_CTYPE, NULL));
 	gpgme_set_locale(NULL, LC_MESSAGES, setlocale(LC_MESSAGES, NULL));
+}
+
+uint64_t file_copy_part(
+	uint64_t start_idx, uint64_t end_idx, FILE *fp_in, FILE *fp_out) {
+	assert(end_idx > start_idx);
+	uint64_t to_copy = end_idx - start_idx;
+	uint64_t copied = 0;
+
+	fseek(fp_in, start_idx, SEEK_SET);
+	char copy_buf[COPY_BUF_SIZE];
+	while (to_copy != 0) {
+		uint64_t copy_now = min(to_copy, COPY_BUF_SIZE);
+		uint64_t read_now = fread(copy_buf, sizeof(char), copy_now, fp_in);
+		uint64_t copied_now = fwrite(copy_buf, sizeof(char), read_now, fp_out);
+
+		copied += copied_now;
+		if (copied_now != copy_now) {
+			return copied;
+		}
+
+		to_copy -= copied_now;
+	}
+
+	return copied;
 }
 
 noreturn void print_fatal(const char *format, ...) {
