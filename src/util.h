@@ -13,8 +13,8 @@
 #define print_error_gpg(x) print_error(gpgme_strerror(x))
 
 typedef enum {
-  result_ok,
-  result_fail,
+	result_ok,
+	result_fail,
 } result;
 
 void init_gpg(void);
