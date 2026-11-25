@@ -1,56 +1,41 @@
-PWD=$(shell pwd)
-BUILD=$(PWD)/build
-MAN_DIR=$(BUILD)/share/man/man1
-# VERSION='"$(shell git describe --tags --dirty)"'
+export PWD=$(shell pwd)
+export BUILD=$(PWD)/build
+export MAN_DIR=$(BUILD)/share/man/man1
+# export VERSION='"$(shell git describe --tags --dirty)"'
 
-CC=gcc
-CFLAGS=-I$(BUILD)/include -std=c99 # -DVIRSH_SS_VERSION=$(VERSION)
-CFLAGS_RELEASE=-O2
-CFLAGS_DEBUG=-Wall -Wextra -g -DDEBUG=1
-LDFLAGS=
+export CC=gcc
+export CFLAGS=-I$(BUILD)/include -std=c99 # -DSEMF_CLI_VERSION=$(VERSION)
+export CFLAGS_RELEASE=-O2 -w
+export CFLAGS_DEBUG=-Wall -Wextra -g -DDEBUG=1
+export LDFLAGS=-lgpgme
 
-BUILD_DIRS=$(BUILD) \
-		   $(BUILD)/bin
+export OBJ_DIR=
+export TASK=
 
-TARGET=$(BUILD)/bin/semf-cli
-# MAN_PAGE=$(PWD)/doc/virsh-ss.man
-PREFIX?=/usr
+BUILD_MK=$(PWD)/build.mk
 
+# Build tasks
 .PHONY: release
 release: TASK=release
 release: CFLAGS+=$(CFLAGS_RELEASE)
-release: build
+release: OBJ_DIR=$(BUILD)/obj
+release:
+	$(MAKE) -f $(BUILD_MK)
 
 .PHONY: debug
 debug: TASK=debug
 debug: CFLAGS+=$(CFLAGS_DEBUG)
-debug: build
-
-# make_build_dir(dir_name)
-define make_build_dir
-$(1):
-	mkdir -p $$@
-endef
-
-# Build directory rules
-$(foreach build_dir, $(BUILD_DIRS), \
-	$(eval $(call make_build_dir,$(build_dir))))
+debug: OBJ_DIR=$(BUILD)/objd
+debug:
+	$(MAKE) -f $(BUILD_MK)
 
 .PHONY: install
 install:
-	# mkdir -p $(PREFIX)/bin $(PREFIX)/share/man/man1
-	cp $(TARGET) $(PREFIX)/bin
-	# gzip -c $(MAN_PAGE) > $(PREFIX)/share/man/man1/virsh-ss.1.gz
-
-.PHONY: build
-build: $(BUILD_DIRS) $(TARGET)
+	$(MAKE) -f $(BUILD_MK) install
 
 .PHONY: clean
 clean:
 	rm -rf $(BUILD)
-
-$(TARGET): src/main.c
-	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
 
 # Formatting
 FORMAT=clang-format
