@@ -12,7 +12,7 @@
 #define ERROR_PREFIX "error: "
 #define WARNING_PREFIX "warn: "
 
-void init_gpgme(void) {
+void init_gpg(void) {
   setlocale(LC_ALL, "");
   // TODO: use
   const char *gpgme_version = gpgme_check_version(NULL);
