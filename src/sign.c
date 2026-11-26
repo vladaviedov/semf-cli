@@ -43,10 +43,10 @@ result cmd_sign(const char *filename) {
 	}
 
 	// Open output file
-	char *outfile = malloc(strlen(filename) + 2);
-	snprintf(outfile, strlen(filename) + 2, ".%s", filename);
-	print_warning("%s", outfile);
-	FILE *fp_out = fopen(outfile, "w");
+	char *signed_file = malloc(strlen(filename) + 2);
+	snprintf(signed_file, strlen(filename) + 2, ".%s", filename);
+	print_warning("%s", signed_file);
+	FILE *fp_out = fopen(signed_file, "w");
 	if (fp_out == NULL) {
 		print_error("failed to open temp file");
 		return result_fail;
@@ -65,9 +65,14 @@ result cmd_sign(const char *filename) {
 	// Copy post-splice bytes
 	file_copy_part(spl_end, -1, fp_in, fp_out);
 
+	// Cleanup
 	fclose(fp_in);
 	fclose(fp_out);
 	free(signature);
+
+	// Replace original file with signed file
+	rename(signed_file, filename);
+	free(signed_file);
 
 	return result_ok;
 }
