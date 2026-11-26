@@ -16,6 +16,8 @@
 #define JPG_APP8 0xffe8
 
 static char *gen_signature(const char *filename, size_t *sig_len);
+static result verify_signature(
+	const char *shadow, const char *signature, size_t sig_len);
 static result prepare_splice(
 	FILE *fp, uint64_t *splice_start, uint64_t *splice_end);
 
@@ -123,6 +125,53 @@ static char *gen_signature(const char *filename, size_t *sig_len) {
 	gpgme_release(ctx);
 
 	return sig;
+}
+
+static result verify_signature(
+	const char *stripped, const char *sig, size_t sig_len) {
+	gpgme_ctx_t ctx;
+	gpgme_error_t err;
+
+	// Setup context
+	if ((err = gpgme_new(&ctx))) {
+		print_error_gpg(err);
+		return result_fail;
+	}
+
+	if ((err = gpgme_set_protocol(ctx, GPGME_PROTOCOL_OpenPGP))) {
+		print_error_gpg(err);
+		return result_fail;
+	}
+
+	// Binary mode
+	gpgme_set_armor(ctx, 0);
+
+	// Load stripped file
+	gpgme_data_t input;
+	if ((err = gpgme_data_new_from_file(&input, stripped, 1))) {
+		print_error_gpg(err);
+		return result_fail;
+	}
+
+	// Package signature
+	gpgme_data_t sig_data;
+	if ((err = gpgme_data_new_from_mem(&sig_data, sig, sig_len, 0))) {
+		print_error_gpg(err);
+		return result_fail;
+	}
+
+	// Verify signature
+	if ((err = gpgme_op_verify(ctx, sig_data, input, NULL))) {
+		print_error_gpg(err);
+		return result_fail;
+	}
+
+	// Cleanup
+	gpgme_data_release(input);
+	gpgme_data_release(sig_data);
+	gpgme_release(ctx);
+
+	return result_ok;
 }
 
 static result prepare_splice(
