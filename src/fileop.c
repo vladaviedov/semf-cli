@@ -98,11 +98,6 @@ sig_extract_res remove_sig_newfile(const char *fn_orig,
 	FILE *fp_new = fopen(fn_new, "w");
 	if (fp_orig == NULL || fp_new == NULL) {
 		print_error("failed to open input file");
-		goto cleanup;
-	}
-
-	if (fp_new == NULL) {
-		print_error("failed to open output file");
 		res = SER_ERR;
 		goto cleanup;
 	}
@@ -124,11 +119,15 @@ sig_extract_res remove_sig_newfile(const char *fn_orig,
 	file_copy_part(0, sig_start, fp_orig, fp_new);
 	file_copy_part(sig_end, -1, fp_orig, fp_new);
 
+	// Fudge sig_start to skip header and length
+	sig_start += 4;
+
 	// Extract signature
 	*sig_len = sig_end - sig_start;
 	*signature = malloc(*sig_len);
 	fseek(fp_orig, sig_start, SEEK_SET);
 	if (fread(*signature, sizeof(char), *sig_len, fp_orig) != *sig_len) {
+		res = SER_ERR;
 		goto cleanup;
 	}
 
