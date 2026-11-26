@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "fileop.h"
 #include "gpgop.h"
@@ -51,7 +52,40 @@ static bool cmd_sign(const char *fn) {
 }
 
 static bool cmd_verify(const char *fn) {
-	// TODO: implement
+	// Prefix adds 2 (.~), nullterm adds 1
+	char *strip_fn = malloc(strlen(fn) + 3);
+	snprintf(strip_fn, strlen(fn) + 3, "~.%s", fn);
+
+	// Break apart signed file
+	void *signature;
+	uint64_t sig_len;
+	sig_extract_res res
+		= remove_sig_newfile(fn, strip_fn, &signature, &sig_len);
+
+	switch (res) {
+	case SER_ERR:
+		print_error("failed to extract signature");
+		free(strip_fn);
+		return false;
+	case SER_EMPTY:
+		print_error("file does not contain a signature");
+		free(strip_fn);
+		return true;
+	case SER_OK:
+		break;
+	}
+
+	// Verify file
+	if (!gpg_verify(strip_fn, signature, sig_len)) {
+		print_error("signature invalid");
+	} else {
+		print_warning("signature valid");
+	}
+
+	free(signature);
+	remove(strip_fn);
+	free(strip_fn);
+
 	return true;
 }
 
