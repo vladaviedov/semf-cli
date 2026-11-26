@@ -91,13 +91,75 @@ sig_extract_res remove_sig_newfile(const char *fn_orig,
 	const char *fn_new,
 	void **signature,
 	uint64_t *sig_len) {
-	// TODO: implement
-	return SER_OK;
+	sig_extract_res res = SER_ERR;
+
+	// Open files
+	FILE *fp_orig = fopen(fn_orig, "r");
+	FILE *fp_new = fopen(fn_new, "w");
+	if (fp_orig == NULL || fp_new == NULL) {
+		print_error("failed to open input file");
+		goto cleanup;
+	}
+
+	if (fp_new == NULL) {
+		print_error("failed to open output file");
+		res = SER_ERR;
+		goto cleanup;
+	}
+
+	// Locate signature
+	uint64_t sig_start;
+	uint64_t sig_end;
+	if (!jpeg_signature_bounds(fp_orig, &sig_start, &sig_end)) {
+		res = SER_ERR;
+		goto cleanup;
+	}
+
+	if (sig_start == sig_end) {
+		res = SER_EMPTY;
+		goto cleanup;
+	}
+
+	// Create stripped file
+	file_copy_part(0, sig_start, fp_orig, fp_new);
+	file_copy_part(sig_end, -1, fp_orig, fp_new);
+
+	// Extract signature
+	*sig_len = sig_end - sig_start;
+	*signature = malloc(*sig_len);
+	fseek(fp_orig, sig_start, SEEK_SET);
+	if (fread(*signature, sizeof(char), *sig_len, fp_orig) != *sig_len) {
+		goto cleanup;
+	}
+
+	res = SER_OK;
+
+cleanup:
+	fclose(fp_orig);
+	fclose(fp_new);
+
+	return res;
 }
 
 sig_extract_res remove_sig_inplace(
 	const char *fn, void **signature, uint64_t *sig_len) {
-	// TODO: implement
+	// Prefix adds 2 (.~), nullterm adds 1
+	char *temp_fn = malloc(strlen(fn) + 3);
+	snprintf(temp_fn, strlen(fn) + 3, ".~%s", fn);
+
+	// Add signature creating temp file
+	sig_extract_res res = remove_sig_newfile(fn, temp_fn, signature, sig_len);
+	if (res != SER_OK) {
+		free(temp_fn);
+		return res;
+	}
+
+	// Rename temp file to real file
+	rename(temp_fn, fn);
+
+	// Cleanup
+	free(temp_fn);
+
 	return SER_OK;
 }
 
