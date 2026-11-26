@@ -33,24 +33,21 @@ bool add_sig_newfile(const char *fn_orig,
 	const char *fn_new,
 	const void *signature,
 	uint64_t sig_len) {
+	bool result = false;
+
 	// Open files
 	FILE *fp_orig = fopen(fn_orig, "r");
-	if (fp_orig == NULL) {
-		print_error("failed to open input file");
-		return false;
-	}
-
 	FILE *fp_new = fopen(fn_new, "w");
-	if (fp_new == NULL) {
-		print_error("failed to open output file");
-		return false;
+	if (fp_orig == NULL || fp_new == NULL) {
+		print_error("failed to open file");
+		goto cleanup;
 	}
 
 	// Locate splice location
 	uint64_t sig_start;
 	uint64_t sig_end;
 	if (!jpeg_signature_bounds(fp_orig, &sig_start, &sig_end)) {
-		return false;
+		goto cleanup;
 	}
 
 	if (sig_start != sig_end) {
@@ -58,16 +55,16 @@ bool add_sig_newfile(const char *fn_orig,
 	}
 
 	// Create signed file
-	print_warning("start: %u, end: %u", sig_start, sig_end);
 	file_copy_part(0, sig_start, fp_orig, fp_new);
 	jpeg_write_signature_block(fp_new, signature, sig_len);
 	file_copy_part(sig_end, -1, fp_orig, fp_new);
+	result = true;
 
-	// Cleanup
+cleanup:
 	fclose(fp_orig);
 	fclose(fp_new);
 
-	return true;
+	return result;
 }
 
 bool add_sig_inplace(const char *fn, const void *signature, uint64_t sig_len) {
@@ -77,6 +74,7 @@ bool add_sig_inplace(const char *fn, const void *signature, uint64_t sig_len) {
 
 	// Add signature creating temp file
 	if (!add_sig_newfile(fn, temp_fn, signature, sig_len)) {
+		free(temp_fn);
 		return false;
 	}
 
