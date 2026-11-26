@@ -1,3 +1,10 @@
+/**
+ * @file main.c
+ * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
+ * @version n/a
+ * @date 2026
+ * @license GPLv3.0
+ */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
