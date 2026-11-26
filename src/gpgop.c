@@ -14,7 +14,7 @@
 
 #include "util.h"
 
-void *gpg_sign(const char *filename, uint64_t *sig_len) {
+void *gpg_sign(const char *fn, uint64_t *sig_len) {
 	// Setup context & protocol
 	gpgme_ctx_t ctx;
 	gpgme_error_t err;
@@ -33,7 +33,7 @@ void *gpg_sign(const char *filename, uint64_t *sig_len) {
 
 	// Load input data
 	gpgme_data_t input;
-	if ((err = gpgme_data_new_from_file(&input, filename, 1))) {
+	if ((err = gpgme_data_new_from_file(&input, fn, 1))) {
 		print_error_gpg(err);
 		return NULL;
 	}
@@ -61,7 +61,7 @@ void *gpg_sign(const char *filename, uint64_t *sig_len) {
 	return sig;
 }
 
-bool gpg_verify(const char *filename, const void *signature, uint64_t sig_len) {
+bool gpg_verify(const char *fn, const void *signature, uint64_t sig_len) {
 	// Setup context
 	gpgme_ctx_t ctx;
 	gpgme_error_t err;
@@ -81,7 +81,7 @@ bool gpg_verify(const char *filename, const void *signature, uint64_t sig_len) {
 
 	// Load stripped file
 	gpgme_data_t input;
-	if ((err = gpgme_data_new_from_file(&input, filename, 1))) {
+	if ((err = gpgme_data_new_from_file(&input, fn, 1))) {
 		print_error_gpg(err);
 		return false;
 	}
