@@ -49,6 +49,7 @@ bool add_sig_inplace(const char *fn, const void *signature, uint64_t sig_len);
  * @param[out] signature - Recovered signature. Can be NULL.
  * @param[out] sig_len - Recoevered signature length. Can be NULL.
  * @return Signature extraction result.
+ * @note If SER_OK, signature points to allocated heap.
  */
 sig_extract_res remove_sig_newfile(const char *fn_orig,
 	const char *fn_new,
@@ -62,6 +63,7 @@ sig_extract_res remove_sig_newfile(const char *fn_orig,
  * @param[out] signature - Recovered signature. Can be NULL.
  * @param[out] sig_len - Recoevered signature length. Can be NULL.
  * @return Signature extraction result.
+ * @note If SER_OK, signature points to allocated heap.
  */
 sig_extract_res remove_sig_inplace(
 	const char *fn, void **signature, uint64_t *sig_len);

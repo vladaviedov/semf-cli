@@ -17,7 +17,7 @@
  * @param[in] filename - File to sign.
  * @param[out] sig_len - Length of returned signature
  * @return Signature; NULL if failed.
- * @note Heap value returned.
+ * @note Returns allocated heap.
  */
 void *gpg_sign(const char *filename, uint64_t *sig_len);
 
