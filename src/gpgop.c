@@ -8,8 +8,9 @@
  */
 #include "gpgop.h"
 
-#include <stdint.h>
 #include <gpgme.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #include "util.h"
 
@@ -60,20 +61,19 @@ void *gpg_sign(const char *filename, uint64_t *sig_len) {
 	return sig;
 }
 
-result gpg_verify(
-	const char *filename, const void *signature, uint64_t sig_len) {
+bool gpg_verify(const char *filename, const void *signature, uint64_t sig_len) {
 	// Setup context
 	gpgme_ctx_t ctx;
 	gpgme_error_t err;
 
 	if ((err = gpgme_new(&ctx))) {
 		print_error_gpg(err);
-		return result_fail;
+		return false;
 	}
 
 	if ((err = gpgme_set_protocol(ctx, GPGME_PROTOCOL_OpenPGP))) {
 		print_error_gpg(err);
-		return result_fail;
+		return false;
 	}
 
 	// Binary mode
@@ -83,20 +83,20 @@ result gpg_verify(
 	gpgme_data_t input;
 	if ((err = gpgme_data_new_from_file(&input, filename, 1))) {
 		print_error_gpg(err);
-		return result_fail;
+		return false;
 	}
 
 	// Package signature
 	gpgme_data_t sig_data;
 	if ((err = gpgme_data_new_from_mem(&sig_data, signature, sig_len, 0))) {
 		print_error_gpg(err);
-		return result_fail;
+		return false;
 	}
 
 	// Verify signature
 	if ((err = gpgme_op_verify(ctx, sig_data, input, NULL))) {
 		print_error_gpg(err);
-		return result_fail;
+		return false;
 	}
 
 	// Cleanup
@@ -104,5 +104,5 @@ result gpg_verify(
 	gpgme_data_release(sig_data);
 	gpgme_release(ctx);
 
-	return result_ok;
+	return true;
 }

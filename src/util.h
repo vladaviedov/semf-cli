@@ -16,11 +16,6 @@
 #define max(x, y) ((x > y) ? x : y)
 #define min(x, y) ((x < y) ? x : y)
 
-typedef enum {
-	result_fail = 0,
-	result_ok = 1,
-} result;
-
 void init_gpg(void);
 uint64_t file_copy_part(
 	uint64_t start_idx, uint64_t end_idx, FILE *fp_in, FILE *fp_out);

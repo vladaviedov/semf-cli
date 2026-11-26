@@ -8,9 +8,8 @@
  */
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
-
-#include "util.h"
 
 /**
  * @brief Sign file using GPG creating a binary detached signature.
@@ -28,7 +27,6 @@ void *gpg_sign(const char *filename, uint64_t *sig_len);
  * @param[in] filename - File copy with signature stripped.
  * @param[in] signature - Signature.
  * @param[in] sig_len - Length of signature.
- * @return Result.
+ * @return Boolean result.
  */
-result gpg_verify(
-	const char *filename, const void *signature, uint64_t sig_len);
+bool gpg_verify(const char *filename, const void *signature, uint64_t sig_len);
