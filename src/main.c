@@ -56,5 +56,23 @@ static bool cmd_verify(const char *fn) {
 }
 
 static bool cmd_strip(const char *fn) {
+	// Strip signature
+	void *signature;
+	uint64_t sig_len;
+	sig_extract_res res = remove_sig_inplace(fn, &signature, &sig_len);
+
+	switch (res) {
+	case SER_ERR:
+		print_error("failed to extract signature");
+		return false;
+	case SER_EMPTY:
+		print_warning("no signature found");
+		break;
+	case SER_OK:
+		free(signature);
+		print_warning("signature removed");
+		break;
+	}
+
 	return true;
 }
