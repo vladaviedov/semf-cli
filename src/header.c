@@ -8,12 +8,12 @@
  */
 #include "header.h"
 
-#include <stdint.h>
+#include <arpa/inet.h>
+#include <assert.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <assert.h>
-#include <arpa/inet.h>
 
 #include "util.h"
 
@@ -51,12 +51,12 @@ semf_version detach_header(void **signature, uint64_t *sig_len, void **header) {
 	// Compute header length
 	uint64_t header_len;
 	switch (ver) {
-		case SEMF_V1:
-			header_len = sizeof(semf_header_v1);
-			break;
-		default:
-			print_error("Unrecognized header version");
-			return SEMF_IDK;
+	case SEMF_V1:
+		header_len = sizeof(semf_header_v1);
+		break;
+	default:
+		print_error("Unrecognized header version");
+		return SEMF_IDK;
 	}
 
 	// Sanity check
@@ -66,9 +66,9 @@ semf_version detach_header(void **signature, uint64_t *sig_len, void **header) {
 	}
 
 	// Allocate buffers
-	*header = malloc(header_len);	
+	*header = malloc(header_len);
 	void *unwrapped_signature = malloc(*sig_len - header_len);
-	
+
 	// Copy parts over
 	memcpy(*header, *signature, header_len);
 	memcpy(unwrapped_signature, *signature + header_len, *sig_len - header_len);
