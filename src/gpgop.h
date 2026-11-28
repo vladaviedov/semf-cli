@@ -15,11 +15,12 @@
  * @brief Sign file using GPG creating a binary detached signature.
  *
  * @param[in] fn - File to sign.
+ * @param[in] key - Select signing key. Can be NULL.
  * @param[out] sig_len - Length of returned signature
  * @return Signature; NULL if failed.
  * @note Returns allocated heap.
  */
-void *gpg_sign(const char *fn, uint64_t *sig_len);
+void *gpg_sign(const char *fn, const char *key, uint64_t *sig_len);
 
 /**
  * @brief Verify binary detached GPG signature using a stripped file.

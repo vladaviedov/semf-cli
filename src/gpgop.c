@@ -12,12 +12,11 @@
 #include <gpgme.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <time.h>
 
 #include "util.h"
 
-void *gpg_sign(const char *fn, uint64_t *sig_len) {
+void *gpg_sign(const char *fn, const char *key, uint64_t *sig_len) {
 	void *sig = NULL;
 
 	// Setup context & protocol
@@ -31,6 +30,22 @@ void *gpg_sign(const char *fn, uint64_t *sig_len) {
 	if ((err = gpgme_set_protocol(ctx, GPGME_PROTOCOL_OpenPGP))) {
 		print_error_gpg(err);
 		goto cleanup1;
+	}
+
+	// Find key if needed
+	if (key != NULL) {
+		gpgme_key_t key_obj;
+		if ((err = gpgme_get_key(ctx, key, &key_obj, 0))) {
+			print_error_gpg(err);
+			goto cleanup1;
+		}
+
+		if ((err = gpgme_signers_add(ctx, key_obj))) {
+			print_error_gpg(err);
+			goto cleanup1;
+		}
+
+		gpgme_key_release(key_obj);
 	}
 
 	// Load input data
