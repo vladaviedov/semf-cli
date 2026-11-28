@@ -12,6 +12,8 @@
 #include <gpgme.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <time.h>
 
 #include "util.h"
 
@@ -115,25 +117,36 @@ bool gpg_verify(const char *fn, const void *signature, uint64_t sig_len) {
 	for (gpgme_signature_t sig = verify_res->signatures; sig != NULL;
 		sig = sig->next) {
 		if (sig->status == GPG_ERR_NO_ERROR) {
-			print_info("VALID signature");
+			print_info("VALID Signature");
 		} else {
-			print_warning("INVALID signature");
+			print_warning("INVALID Signature");
 		}
 
 		if (sig->fpr != NULL) {
-			print_info("%s", sig->fpr);
-
 			gpgme_key_t key;
 			if (!gpgme_get_key(ctx, sig->fpr, &key, 0)) {
 				if (key->uids != NULL && key->uids->uid != NULL) {
 					print_info("%s", key->uids->uid);
+				} else {
+					print_warning("No identity information");
 				}
 
 				gpgme_key_release(key);
+			} else {
+				print_warning("No key information");
 			}
+
+			print_info("%s", sig->fpr);
 		}
 
-		print_info("%lld", (uint64_t)sig->timestamp);
+		struct tm *timestamp = localtime((time_t *)(&sig->timestamp));
+		if (timestamp == NULL) {
+			print_warning("No timestamp information");
+		} else {
+			char ts_buf[32];
+			strftime(ts_buf, 32, "%a, %d %b %Y, %H:%M:%S", timestamp);
+			print_info("%s", ts_buf);
+		}
 	}
 
 	res = true;

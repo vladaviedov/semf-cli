@@ -84,9 +84,7 @@ static bool cmd_verify(const char *fn) {
 
 	// Verify file
 	if (!gpg_verify(strip_fn, signature, sig_len)) {
-		print_error("signature invalid");
-	} else {
-		print_warning("signature valid");
+		return false;
 	}
 
 	free(signature);
