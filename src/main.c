@@ -16,7 +16,7 @@
 #include "header.h"
 #include "util.h"
 
-static bool cmd_sign(const char *fn);
+static bool cmd_sign(const char *fn, const char *key);
 static bool cmd_verify(const char *fn);
 static bool cmd_strip(const char *fn);
 static void print_help(void);
@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
 
 	// TODO: refactor into table
 	if (strcmp(cmd, "sign") == 0) {
-		return cmd_sign(fn) ? EXIT_SUCCESS : EXIT_FAILURE;
+		return cmd_sign(fn, key) ? EXIT_SUCCESS : EXIT_FAILURE;
 	} else if (strcmp(cmd, "verify") == 0) {
 		return cmd_verify(fn) ? EXIT_SUCCESS : EXIT_FAILURE;
 	} else if (strcmp(cmd, "strip") == 0) {
@@ -67,10 +67,10 @@ int main(int argc, char **argv) {
 	}
 }
 
-static bool cmd_sign(const char *fn) {
+static bool cmd_sign(const char *fn, const char *key) {
 	// Generate signature
 	size_t sig_len;
-	void *signature = gpg_sign(fn, &sig_len);
+	void *signature = gpg_sign(fn, key, &sig_len);
 	if (signature == NULL) {
 		print_error("failed to generate signature");
 		return false;
