@@ -18,7 +18,7 @@
 #include "util.h"
 
 const char software_name[16] = "semf-cli";
-const char software_vers[16] = "poc";
+const char software_vers[16] = SEMF_CLI_VERSION;
 
 static void *make_header(semf_version ver, uint64_t *len);
 static void *make_header_v1(void);
