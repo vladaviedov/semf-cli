@@ -23,3 +23,4 @@ uint64_t file_copy_part(
 noreturn void print_fatal(const char *format, ...);
 void print_error(const char *format, ...);
 void print_warning(const char *format, ...);
+void print_info(const char *format, ...);

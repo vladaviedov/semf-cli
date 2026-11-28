@@ -8,6 +8,7 @@
  */
 #include "gpgop.h"
 
+#include <gpg-error.h>
 #include <gpgme.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -97,6 +98,37 @@ bool gpg_verify(const char *fn, const void *signature, uint64_t sig_len) {
 	if ((err = gpgme_op_verify(ctx, sig_data, input, NULL))) {
 		print_error_gpg(err);
 		return false;
+	}
+
+	// Get result
+	gpgme_verify_result_t verify_res = gpgme_op_verify_result(ctx);
+	if (verify_res == NULL || verify_res->signatures == NULL) {
+		print_warning("no signatures found");
+		return false;
+	}
+
+	for (gpgme_signature_t sig = verify_res->signatures; sig != NULL;
+		sig = sig->next) {
+		if (sig->status == GPG_ERR_NO_ERROR) {
+			print_info("VALID signature");
+		} else {
+			print_warning("INVALID signature");
+		}
+
+		if (sig->fpr != NULL) {
+			print_info("%s", sig->fpr);
+
+			gpgme_key_t key;
+			if (!gpgme_get_key(ctx, sig->fpr, &key, 0)) {
+				if (key->uids != NULL && key->uids->uid != NULL) {
+					print_info("%s", key->uids->uid);
+				}
+
+				gpgme_key_release(key);
+			}
+		}
+
+		print_info("%lld", (uint64_t)sig->timestamp);
 	}
 
 	// Cleanup

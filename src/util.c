@@ -13,6 +13,7 @@
 #define FATAL_PREFIX "fatal: "
 #define ERROR_PREFIX "error: "
 #define WARNING_PREFIX "warn: "
+#define INFO_PREFIX "info: "
 
 #define COPY_BUF_SIZE (64L * 1024L)
 
@@ -81,6 +82,19 @@ void print_warning(const char *format, ...) {
 
 	fprintf(stderr, CMD_PREFIX);
 	fprintf(stderr, WARNING_PREFIX);
+
+	vfprintf(stderr, format, args);
+	fprintf(stderr, "\n");
+
+	va_end(args);
+}
+
+void print_info(const char *format, ...) {
+	va_list args;
+	va_start(args, format);
+
+	fprintf(stderr, CMD_PREFIX);
+	fprintf(stderr, INFO_PREFIX);
 
 	vfprintf(stderr, format, args);
 	fprintf(stderr, "\n");
