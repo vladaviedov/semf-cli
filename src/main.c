@@ -5,9 +5,11 @@
  * @date 2026
  * @license GPLv3.0
  */
+#define _POSIX_C_SOURCE 200809L
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "fileop.h"
 #include "gpgop.h"
@@ -17,17 +19,41 @@
 static bool cmd_sign(const char *fn);
 static bool cmd_verify(const char *fn);
 static bool cmd_strip(const char *fn);
+static void print_help(void);
+static void print_version(void);
 
 int main(int argc, char **argv) {
-	if (argc != 3) {
+	char *key = NULL;
+	char opt;
+	while ((opt = getopt(argc, argv, "hvk:")) != -1) {
+		switch (opt) {
+		case 'h':
+			print_help();
+			return EXIT_SUCCESS;
+		case 'v':
+			print_version();
+			return EXIT_SUCCESS;
+		case 'k':
+			key = optarg;
+			break;
+		case '?':
+			print_error("invalid argument");
+			return EXIT_FAILURE;
+		default:
+			break;
+		}
+	}
+
+	uint32_t arg_count = argc - optind;
+	if (arg_count != 2) {
 		print_error("not enough arguments");
 		return EXIT_FAILURE;
 	}
 
-	init_gpg();
+	const char *cmd = argv[optind];
+	const char *fn = argv[optind + 1];
 
-	const char *cmd = argv[1];
-	const char *fn = argv[2];
+	init_gpg();
 
 	// TODO: refactor into table
 	if (strcmp(cmd, "sign") == 0) {
@@ -127,4 +153,24 @@ static bool cmd_strip(const char *fn) {
 	}
 
 	return true;
+}
+
+static void print_help(void) {
+	printf("Usage: semf-cli [options] <command> <file>\n");
+	printf("\n");
+	printf("Commands:\n");
+	printf("%10s - %s\n", "sign", "sign media file");
+	printf("%10s - %s\n", "verify", "verify media file signature");
+	printf("%10s - %s\n", "strip", "remove media file signature");
+	printf("\n");
+	printf("Options:\n");
+	// printf("%15s - %s\n", "--help, -h", "show usage information");
+	// printf("%15s - %s\n", "--version, -v", "show program version");
+	printf("%5s - %s\n", "-h", "show usage information");
+	printf("%5s - %s\n", "-v", "show program version");
+	printf("%5s - %s\n", "-k", "select signing key (only effective for sign)");
+}
+
+static void print_version(void) {
+	printf("semf-cli version %s\n", SEMF_CLI_VERSION);
 }
