@@ -1,3 +1,11 @@
+/**
+ * @file util.c
+ * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
+ * @version n/a
+ * @date 2026
+ * @license GPLv3.0
+ * @brief Utility functions.
+ */
 #define _POSIX_C_SOURCE 200809L
 #include "util.h"
 

@@ -1,3 +1,11 @@
+/**
+ * @file util.c
+ * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
+ * @version n/a
+ * @date 2026
+ * @license GPLv3.0
+ * @brief Utility functions.
+ */
 #pragma once
 
 #include <gpgme.h>
