@@ -11,6 +11,7 @@
 
 #include "fileop.h"
 #include "gpgop.h"
+#include "header.h"
 #include "util.h"
 
 static bool cmd_sign(const char *fn);
@@ -49,6 +50,9 @@ static bool cmd_sign(const char *fn) {
 		return false;
 	}
 
+	// Attach header
+	attach_header(&signature, &sig_len, SEMF_V1);
+
 	// Add to file
 	bool res = add_sig_inplace(fn, signature, sig_len);
 
@@ -82,12 +86,21 @@ static bool cmd_verify(const char *fn) {
 		break;
 	}
 
+	// Separate header
+	void *header;
+	semf_version header_ver = detach_header(&signature, &sig_len, &header);
+	if (header_ver == SEMF_IDK) {
+		return false;
+	}
+
 	// Verify file
 	if (!gpg_verify(strip_fn, signature, sig_len)) {
 		return false;
 	}
+	print_header(header_ver, header);
 
 	free(signature);
+	free(header);
 	remove(strip_fn);
 	free(strip_fn);
 
