@@ -9,7 +9,11 @@
 #else
 #define unused
 #define noreturn
-#endif
+#endif // __GNUC__
+
+#ifndef SEMF_CLI_VERSION
+#define SEMF_CLI_VERSION "poc"
+#endif // SEMF_CLI_VERSION
 
 #define print_error_gpg(x) print_error(gpgme_strerror(x))
 
