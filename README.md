@@ -19,10 +19,12 @@ make
 - `make checkformat` - Check for code formatting errors.
 - `make format` - Reformat the code.
 
+<!--
 ### Configuration
 
 |Macro|Description|Default|
 |---|---|---|
+-->
 
 ## Install
 
@@ -31,3 +33,17 @@ If you wish to change the install location pass a custom `PREFIX` to
 `make install`
 
 ## Usage
+
+```
+Usage: semf-cli [options] <command> <file>
+
+Commands:
+      sign - sign media file
+    verify - verify media file signature
+     strip - remove media file signature
+
+Options:
+   -h - show usage information
+   -v - show program version
+   -k - select signing key (only effective for sign)
+```
