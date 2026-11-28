@@ -1,7 +1,7 @@
 /**
  * @file fileop.h
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
- * @version n/a
+ * @version 0.1.0
  * @date 2026
  * @license GPLv3.0
  * @brief API for file manipulation.

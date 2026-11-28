@@ -1,10 +1,10 @@
 export PWD=$(shell pwd)
 export BUILD=$(PWD)/build
 export MAN_DIR=$(BUILD)/share/man/man1
-# export VERSION='"$(shell git describe --tags --dirty)"'
+export VERSION='"$(shell git describe --tags --dirty)"'
 
 export CC=gcc
-export CFLAGS=-I$(BUILD)/include -std=c99 # -DSEMF_CLI_VERSION=$(VERSION)
+export CFLAGS=-I$(BUILD)/include -std=c99 -DSEMF_CLI_VERSION=$(VERSION)
 export CFLAGS_RELEASE=-O2 -w
 export CFLAGS_DEBUG=-Wall -Wextra -g -DDEBUG=1
 export LDFLAGS=-lgpgme

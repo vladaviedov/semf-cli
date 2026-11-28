@@ -1,7 +1,7 @@
 /**
  * @file util.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
- * @version n/a
+ * @version 0.1.0
  * @date 2026
  * @license GPLv3.0
  * @brief Utility functions.
@@ -20,7 +20,7 @@
 #endif // __GNUC__
 
 #ifndef SEMF_CLI_VERSION
-#define SEMF_CLI_VERSION "poc"
+#define SEMF_CLI_VERSION "0.1.0"
 #endif // SEMF_CLI_VERSION
 
 #define print_error_gpg(x) print_error(gpgme_strerror(x))
