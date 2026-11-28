@@ -208,6 +208,7 @@ static bool jpeg_signature_bounds(
 			break;
 		case JPEG_APP8:
 			// Lock-in signature area
+			*sig_start = ftell(fp) - 4;
 			*sig_end = ftell(fp) + htons(*length) - 2;
 			return true;
 		case JPEG_SOS:
